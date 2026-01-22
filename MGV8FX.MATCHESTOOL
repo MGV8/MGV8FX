@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Deriv MATCHES AI Analyzer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    font-family: system-ui, Arial, sans-serif;
+    background: #020617;
+    color: #e5e7eb;
+    padding: 16px;
+    max-width: 500px;
+    margin: auto;
+  }
+  h1 {
+    font-size: 20px;
+    text-align: center;
+  }
+  textarea {
+    width: 100%;
+    height: 90px;
+    padding: 10px;
+    font-size: 16px;
+    margin-top: 10px;
+  }
+  button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    font-size: 18px;
+    background: #16a34a;
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+  }
+  .result {
+    margin-top: 20px;
+    padding: 14px;
+    border-radius: 6px;
+    background: #020617;
+    border: 1px solid #1e293b;
+    font-size: 16px;
+  }
+  .trade {
+    color: #22c55e;
+    font-weight: bold;
+  }
+  .no-trade {
+    color: #f87171;
+    font-weight: bold;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>Deriv MATCHES – AI Probability Check</h1>
+
+<p>Paste last digits (comma separated)</p>
+
+<textarea id="digits" placeholder="Example: 5,3,5,5,1,5,8,5"></textarea>
+
+<button onclick="analyze()">Analyze MATCHES</button>
+
+<div class="result" id="output"></div>
+
+<script>
+function analyze() {
+  const input = document.getElementById("digits").value;
+  const digits = input.split(",").map(d => d.trim()).filter(d => d !== "");
+
+  if (digits.length < 10) {
+    document.getElementById("output").innerHTML =
+      "<span class='no-trade'>NO TRADE</span><br>Not enough data (min 10 ticks)";
+    return;
+  }
+
+  let frequency = {};
+  digits.forEach(d => frequency[d] = (frequency[d] || 0) + 1);
+
+  let maxRepeat = Math.max(...Object.values(frequency));
+  let dominantDigit = Object.keys(frequency).find(d => frequency[d] === maxRepeat);
+
+  let confidence = Math.min(95, 40 + (maxRepeat * 10));
+
+  if (maxRepeat >= 3) {
+    document.getElementById("output").innerHTML =
+      `<span class='trade'>MATCHES SETUP VALID</span><br>
+       Dominant digit: <strong>${dominantDigit}</strong><br>
+       Repetitions: ${maxRepeat}<br>
+       Confidence: ${confidence}%`;
+  } else {
+    document.getElementById("output").innerHTML =
+      "<span class='no-trade'>NO TRADE</span><br>Insufficient repetition for MATCHES";
+  }
+}
+</script>
+
+</body>
+</html>
